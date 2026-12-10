@@ -1,11 +1,14 @@
-import Link from "next/link";
+import AppLink from "./AppLink";
 import Brand from "./Brand";
 import {
   ArrowRightIcon,
   CalculatorIcon,
-  HistoryIcon,
+  ProfileIcon,
+  ReceiptIcon,
   LockIcon,
+  WalletIcon,
 } from "./Icons";
+import InstallAppButton from "./InstallAppButton";
 
 export default function Footer() {
   const year = new Date().getFullYear();
@@ -17,8 +20,8 @@ export default function Footer() {
           <div className="footer-brand">
             <Brand />
             <p>
-              Know your costs. Calculate your profit. A simple, private profit
-              calculator built for Nigerian businesses.
+              Calculate profits, keep sales records and track business expenses.
+              Your local records stay on this device.
             </p>
             <span className="footer-privacy">
               <LockIcon />
@@ -28,32 +31,41 @@ export default function Footer() {
 
           <div className="footer-column">
             <h3>Explore</h3>
-            <Link href="/">Home</Link>
-            <Link href="/calculator">
+            <AppLink href="/">Home</AppLink>
+            <AppLink href="/calculator">
               <CalculatorIcon />
               Profit calculator
-            </Link>
-            <Link href="/saved">
-              <HistoryIcon />
-              Saved calculations
-            </Link>
+            </AppLink>
+            <AppLink href="/records">
+              <ReceiptIcon />
+              Business records
+            </AppLink>
+            <AppLink href="/expenses">
+              <WalletIcon />
+              Expenses
+            </AppLink>
+            <AppLink href="/profile">
+              <ProfileIcon />
+              Profile &amp; settings
+            </AppLink>
           </div>
 
           <div className="footer-column">
             <h3>Get started</h3>
             <p className="footer-note">
               Enter your buying price, selling price, quantity and extra costs.
-              ProfitMate does the rest.
+              Business Record does the rest.
             </p>
-            <Link href="/calculator" className="footer-cta">
+            <AppLink href="/calculator" className="footer-cta">
               Calculate my profit
               <ArrowRightIcon />
-            </Link>
+            </AppLink>
+            <InstallAppButton className="btn btn-ghost footer-install" />
           </div>
         </div>
 
         <div className="footer-bottom">
-          <p>© {year} ProfitMate Nigeria. All rights reserved.</p>
+          <p>© {year} Business Record. All rights reserved.</p>
           <p>Built for Nigerian traders, artisans and shop owners.</p>
         </div>
       </div>

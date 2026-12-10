@@ -1,0 +1,21 @@
+{
+  "appId": "com.businessrecord.app",
+  "appName": "Business Record",
+  "webDir": "out",
+  "server": {
+    "androidScheme": "https"
+  },
+  "plugins": {
+    "StatusBar": {
+      "overlaysWebView": false,
+      "backgroundColor": "#F0F8FF",
+      "style": "DARK"
+    },
+    "SplashScreen": {
+      "launchShowDuration": 1500,
+      "launchAutoHide": true,
+      "backgroundColor": "#F0F8FF",
+      "androidScaleType": "CENTER_CROP"
+    }
+  }
+}

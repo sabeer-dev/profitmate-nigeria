@@ -1,4 +1,4 @@
-import Link from "next/link";
+import AppLink from "@/components/AppLink";
 import Calculator from "@/components/Calculator";
 import {
   ArrowRightIcon,
@@ -10,7 +10,7 @@ import {
 export const metadata = {
   title: "Profit Calculator",
   description:
-    "Calculate total revenue, total expenses, net profit or loss, profit margin and profit per item in Nigerian Naira. Save your result to your browser history.",
+    "Calculate total revenue, total expenses, net profit or loss, profit margin and profit per item in Nigerian Naira. Save your result to your business records.",
 };
 
 export default function CalculatorPage() {
@@ -25,8 +25,9 @@ export default function CalculatorPage() {
             </span>
             <h1>Calculate your business profit</h1>
             <p>
-              Enter your buying price, selling price, quantity and extra costs.
-              ProfitMate works out the rest instantly.
+              Add your business name if you like, then enter your buying price,
+              selling price, quantity and extra costs. Business Record works out the
+              rest instantly.
             </p>
           </div>
 
@@ -35,10 +36,10 @@ export default function CalculatorPage() {
               <ShieldIcon />
               Private &amp; free
             </span>
-            <Link href="/saved" className="btn btn-ghost btn-small">
+            <AppLink href="/records" className="btn btn-ghost btn-small">
               <HistoryIcon />
               Saved calculations
-            </Link>
+            </AppLink>
           </div>
         </div>
 
@@ -73,10 +74,10 @@ export default function CalculatorPage() {
           </div>
           <p className="notes-link">
             Have an older calculation?{" "}
-            <Link href="/saved">
+            <AppLink href="/records">
               Open your saved history
               <ArrowRightIcon />
-            </Link>
+            </AppLink>
           </p>
         </div>
       </div>

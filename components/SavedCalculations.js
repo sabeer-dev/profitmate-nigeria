@@ -1,7 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import Link from "next/link";
+import AppLink from "./AppLink";
+import { createPortal } from "react-dom";
 import {
   clearCalculations,
   getCalculations,
@@ -22,10 +23,12 @@ import {
   CalculatorIcon,
   ClockIcon,
   CloseIcon,
+  EditIcon,
   HistoryIcon,
   LockIcon,
   PercentIcon,
   SearchIcon,
+  ShareIcon,
   TrashIcon,
 } from "./Icons";
 
@@ -61,10 +64,24 @@ function DetailRow({ label, value, emphasis = false }) {
   );
 }
 
+function getWhatsAppUrl(record) {
+  const text = [
+    `Business Record${record.businessName ? ` — ${record.businessName}` : ""} — ${record.productName}`,
+    `${profitMeta(record.netProfit).label}: ${formatNaira(record.netProfit)}`,
+    `Total revenue: ${formatNaira(record.totalRevenue)}`,
+    `Total expenses: ${formatNaira(record.totalExpenses)}`,
+    `Profit margin: ${formatPercent(record.profitMargin)}`,
+  ].join("\n");
+
+  return `https://wa.me/?text=${encodeURIComponent(text)}`;
+}
+
 export default function SavedCalculations() {
   const [records, setRecords] = useState([]);
   const [loading, setLoading] = useState(true);
   const [query, setQuery] = useState("");
+  const [startDate, setStartDate] = useState("");
+  const [endDate, setEndDate] = useState("");
   const [selected, setSelected] = useState(null);
   const [confirm, setConfirm] = useState(null);
   const [toast, setToast] = useState(null);
@@ -113,12 +130,22 @@ export default function SavedCalculations() {
 
   const normalizedQuery = query.trim().toLowerCase();
 
-  const filtered = useMemo(() => {
-    if (!normalizedQuery) return records;
-    return records.filter((record) =>
-      record.productName.toLowerCase().includes(normalizedQuery),
-    );
-  }, [records, normalizedQuery]);
+  const filtered = useMemo(
+    () =>
+      records.filter((record) => {
+        const productMatches =
+          !normalizedQuery ||
+          record.productName.toLowerCase().includes(normalizedQuery) ||
+          (record.businessName || "").toLowerCase().includes(normalizedQuery);
+        const recordDate = record.createdAt.slice(0, 10);
+        return (
+          productMatches &&
+          (!startDate || recordDate >= startDate) &&
+          (!endDate || recordDate <= endDate)
+        );
+      }),
+    [records, normalizedQuery, startDate, endDate],
+  );
 
   const summary = useMemo(
     () =>
@@ -191,10 +218,10 @@ export default function SavedCalculations() {
             <HistoryIcon />
             Your history
           </span>
-          <h1>Saved Calculations</h1>
+          <h1>Business Records</h1>
           <p>
-            View, search and manage the calculations you have saved. Everything
-            stays in this browser — no account needed.
+            View, search, filter and manage the calculations saved on this
+            device. No account or cloud sync is connected.
           </p>
         </div>
 
@@ -227,10 +254,10 @@ export default function SavedCalculations() {
             Run your first calculation and press Save Calculation. It will show
             up here, ready whenever you need it.
           </p>
-          <Link href="/calculator" className="btn btn-primary">
+          <AppLink href="/calculator" className="btn btn-primary">
             Go to the calculator
             <ArrowRightIcon />
-          </Link>
+          </AppLink>
           <span className="empty-note">
             <LockIcon />
             Saved data stays on this device.
@@ -240,7 +267,7 @@ export default function SavedCalculations() {
         <>
           <div className="history-stats">
             <div className="stat-card">
-              <span>Calculations saved</span>
+              <span>Records saved</span>
               <strong>{records.length}</strong>
             </div>
             <div className="stat-card">
@@ -259,8 +286,8 @@ export default function SavedCalculations() {
               <input
                 type="search"
                 className="search-input"
-                placeholder="Search by product name…"
-                aria-label="Search saved calculations by product name"
+                placeholder="Filter by product or business…"
+                aria-label="Filter records by product or business name"
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
               />
@@ -275,8 +302,30 @@ export default function SavedCalculations() {
                 </button>
               ) : null}
             </div>
+            <label className="date-filter">
+              <span>From</span>
+              <input
+                className="input"
+                type="date"
+                aria-label="Filter records from date"
+                value={startDate}
+                max={endDate || undefined}
+                onChange={(event) => setStartDate(event.target.value)}
+              />
+            </label>
+            <label className="date-filter">
+              <span>To</span>
+              <input
+                className="input"
+                type="date"
+                aria-label="Filter records to date"
+                min={startDate || undefined}
+                onChange={(event) => setEndDate(event.target.value)}
+                value={endDate}
+              />
+            </label>
             <p className="search-count" aria-live="polite">
-              {normalizedQuery
+              {normalizedQuery || startDate || endDate
                 ? `${filtered.length} of ${records.length} shown`
                 : `${records.length} ${
                     records.length === 1 ? "calculation" : "calculations"
@@ -289,17 +338,20 @@ export default function SavedCalculations() {
               <span className="empty-icon">
                 <SearchIcon />
               </span>
-              <h2>No results for “{query.trim()}”</h2>
+              <h2>No matching business records</h2>
               <p>
-                Try a different product name, or clear the search to see all of
-                your saved calculations.
+                Change the search or date range to see matching product and business records.
               </p>
               <button
                 type="button"
                 className="btn btn-ghost"
-                onClick={() => setQuery("")}
+                onClick={() => {
+                  setQuery("");
+                  setStartDate("");
+                  setEndDate("");
+                }}
               >
-                Clear search
+                Clear filters
               </button>
             </div>
           ) : (
@@ -320,6 +372,11 @@ export default function SavedCalculations() {
                           <h3 title={record.productName}>
                             {record.productName}
                           </h3>
+                          {record.businessName ? (
+                            <p className="saved-business">
+                              {record.businessName}
+                            </p>
+                          ) : null}
                           <p className="saved-date">
                             <ClockIcon />
                             <time dateTime={record.createdAt}>
@@ -391,7 +448,7 @@ export default function SavedCalculations() {
         </>
       )}
 
-      {selected ? (
+      {selected ? createPortal(
         <div
           className="modal-overlay"
           role="presentation"
@@ -407,7 +464,7 @@ export default function SavedCalculations() {
           >
             <div className="modal-head">
               <div>
-                <span className="modal-kicker">Saved calculation</span>
+                <span className="modal-kicker">Saved business record</span>
                 <h2 id="detail-title">{selected.productName}</h2>
                 <p className="modal-date">
                   <ClockIcon />
@@ -443,6 +500,12 @@ export default function SavedCalculations() {
             <div className="detail-section">
               <h3>Inputs</h3>
               <dl className="detail-list">
+                {selected.businessName ? (
+                  <DetailRow
+                    label="Business name"
+                    value={selected.businessName}
+                  />
+                ) : null}
                 <DetailRow
                   label="Buying price per item"
                   value={formatNaira(selected.buyingPrice)}
@@ -497,6 +560,22 @@ export default function SavedCalculations() {
             </div>
 
             <div className="modal-actions">
+              <AppLink
+                className="btn btn-ghost"
+                href={`/calculator?edit=${encodeURIComponent(selected.id)}`}
+              >
+                <EditIcon />
+                Edit calculation
+              </AppLink>
+              <a
+                className="btn btn-whatsapp"
+                href={getWhatsAppUrl(selected)}
+                target="_blank"
+                rel="noreferrer"
+              >
+                <ShareIcon />
+                Share on WhatsApp
+              </a>
               <button
                 type="button"
                 className="btn btn-danger-ghost"
@@ -514,10 +593,11 @@ export default function SavedCalculations() {
               </button>
             </div>
           </div>
-        </div>
+        </div>,
+        document.body,
       ) : null}
 
-      {confirm ? (
+      {confirm ? createPortal(
         <div
           className="modal-overlay"
           role="presentation"
@@ -565,7 +645,8 @@ export default function SavedCalculations() {
               </button>
             </div>
           </div>
-        </div>
+        </div>,
+        document.body,
       ) : null}
 
       <Toast toast={toast} onClose={closeToast} />

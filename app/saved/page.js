@@ -3,7 +3,7 @@ import SavedCalculations from "@/components/SavedCalculations";
 export const metadata = {
   title: "Saved Calculations",
   description:
-    "View, search, inspect and delete the profit calculations you have saved in your browser with ProfitMate Nigeria.",
+    "View, search, inspect and manage the profit calculations you have saved on this device.",
 };
 
 export default function SavedPage() {

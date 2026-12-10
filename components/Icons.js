@@ -166,6 +166,26 @@ export function SaveIcon(props) {
   );
 }
 
+export function EditIcon(props) {
+  return (
+    <Svg {...props}>
+      <path d="M12 20h9" />
+      <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4L16.5 3.5Z" />
+    </Svg>
+  );
+}
+
+export function ShareIcon(props) {
+  return (
+    <Svg {...props}>
+      <circle cx="18" cy="5" r="3" />
+      <circle cx="6" cy="12" r="3" />
+      <circle cx="18" cy="19" r="3" />
+      <path d="m8.6 10.5 6.8-4M8.6 13.5l6.8 4" />
+    </Svg>
+  );
+}
+
 export function ChartIcon(props) {
   return (
     <Svg {...props}>
@@ -246,6 +266,23 @@ export function ChevronDownIcon(props) {
   return (
     <Svg {...props}>
       <path d="M6 9.5l6 6 6-6" />
+    </Svg>
+  );
+}
+
+export function ProfileIcon(props) {
+  return (
+    <Svg {...props}>
+      <circle cx="12" cy="8" r="3.5" />
+      <path d="M4.5 20a7.5 7.5 0 0 1 15 0" />
+    </Svg>
+  );
+}
+
+export function PlusIcon(props) {
+  return (
+    <Svg {...props}>
+      <path d="M12 5v14M5 12h14" />
     </Svg>
   );
 }

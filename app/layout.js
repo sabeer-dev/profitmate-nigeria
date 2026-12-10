@@ -1,15 +1,28 @@
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+import PwaProvider from "@/components/PwaProvider";
 import "./globals.css";
+
+const appBasePath = process.env.NEXT_PUBLIC_APP_BASE_PATH || "";
 
 export const metadata = {
   title: {
-    default: "ProfitMate Nigeria — Know Your Costs. Calculate Your Profit.",
-    template: "%s · ProfitMate Nigeria",
+    default: "Business Record — Your Business, Clearly Recorded",
+    template: "%s · Business Record",
   },
   description:
-    "ProfitMate Nigeria is a free profit calculator for Nigerian businesses. Calculate revenue, expenses, profit, loss and profit margins in Naira, then save your calculations in your browser.",
-  applicationName: "ProfitMate Nigeria",
+    "Business Record helps Nigerian business owners calculate profit, save sales records and track expenses on their device.",
+  applicationName: "Business Record",
+  manifest: "/manifest.webmanifest",
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "default",
+    title: "Business Record",
+  },
+  icons: {
+    icon: `${appBasePath}/icon.svg`,
+    apple: `${appBasePath}/icons/business-record-180.png`,
+  },
   keywords: [
     "profit calculator Nigeria",
     "business calculator",
@@ -18,13 +31,13 @@ export const metadata = {
     "small business Nigeria",
     "cost calculator",
   ],
-  authors: [{ name: "ProfitMate Nigeria" }],
-  creator: "ProfitMate Nigeria",
+  authors: [{ name: "Business Record" }],
+  creator: "Business Record",
   openGraph: {
-    title: "ProfitMate Nigeria — Know Your Costs. Calculate Your Profit.",
+    title: "Business Record — Your Business, Clearly Recorded",
     description:
-      "Calculate your business profit in seconds. Built for Nigerian businesses and priced in Naira.",
-    siteName: "ProfitMate Nigeria",
+      "Calculate profits, save records and track expenses in Naira.",
+    siteName: "Business Record",
     locale: "en_NG",
     type: "website",
   },
@@ -33,19 +46,21 @@ export const metadata = {
 export const viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#0b8a4b",
+  themeColor: "#2699E6",
 };
 
 export default function RootLayout({ children }) {
   return (
     <html lang="en-NG">
       <body>
-        <a href="#main-content" className="skip-link">
-          Skip to main content
-        </a>
-        <Navbar />
-        <main id="main-content">{children}</main>
-        <Footer />
+        <PwaProvider>
+          <a href="#main-content" className="skip-link">
+            Skip to main content
+          </a>
+          <Navbar />
+          <main id="main-content">{children}</main>
+          <Footer />
+        </PwaProvider>
       </body>
     </html>
   );

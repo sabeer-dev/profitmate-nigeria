@@ -1,10 +1,14 @@
 "use client";
 
-import { useCallback, useMemo, useRef, useState } from "react";
-import Link from "next/link";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import AppLink from "./AppLink";
 import { calculationSignature, computeTotals } from "@/lib/calculation";
 import { formatNaira, formatPercent } from "@/lib/format";
-import { addCalculation, getCalculations } from "@/lib/storage";
+import {
+  addCalculation,
+  getCalculations,
+  updateCalculation,
+} from "@/lib/storage";
 import Toast from "./Toast";
 import {
   AlertIcon,
@@ -19,6 +23,7 @@ import {
 } from "./Icons";
 
 const EMPTY_FORM = {
+  businessName: "",
   productName: "",
   buyingPrice: "",
   sellingPrice: "",
@@ -50,6 +55,7 @@ export default function Calculator() {
   const [toast, setToast] = useState(null);
   const [saving, setSaving] = useState(false);
   const [lastSaved, setLastSaved] = useState(null);
+  const [editingId, setEditingId] = useState(null);
   const savingRef = useRef(false);
   const productRef = useRef(null);
 
@@ -63,6 +69,31 @@ export default function Calculator() {
       message,
     });
   }, []);
+
+  useEffect(() => {
+    const id = new URLSearchParams(window.location.search).get("edit");
+    if (!id) return;
+
+    const record = getCalculations().find((item) => item.id === id);
+    if (!record) {
+      showToast(
+        "error",
+        "Calculation not found",
+        "This saved calculation may have been deleted. You can start a new one instead.",
+      );
+      return;
+    }
+
+    setForm({
+      businessName: record.businessName || "",
+      productName: record.productName,
+      buyingPrice: String(record.buyingPrice),
+      sellingPrice: String(record.sellingPrice),
+      quantity: String(record.quantity),
+      additionalExpenses: String(record.additionalExpenses),
+    });
+    setEditingId(record.id);
+  }, [showToast]);
 
   const parsed = useMemo(
     () => ({
@@ -173,9 +204,12 @@ export default function Calculator() {
     try {
       const record = {
         id:
-          typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
+          editingId ||
+          (typeof crypto !== "undefined" &&
+          typeof crypto.randomUUID === "function"
             ? crypto.randomUUID()
-            : `calc-${Date.now()}-${Math.random().toString(16).slice(2)}`,
+            : `calc-${Date.now()}-${Math.random().toString(16).slice(2)}`),
+        businessName: form.businessName.trim().replace(/\s+/g, " "),
         productName: form.productName.trim().replace(/\s+/g, " "),
         buyingPrice: totals.buyingPrice,
         sellingPrice: totals.sellingPrice,
@@ -192,14 +226,16 @@ export default function Calculator() {
 
       const signature = calculationSignature(record);
       const now = Date.now();
-      const duplicate = getCalculations().find((item) => {
-        const age = now - new Date(item.createdAt).getTime();
-        return (
-          age >= 0 &&
-          age < 60_000 &&
-          calculationSignature(item) === signature
-        );
-      });
+      const duplicate = editingId
+        ? null
+        : getCalculations().find((item) => {
+            const age = now - new Date(item.createdAt).getTime();
+            return (
+              age >= 0 &&
+              age < 60_000 &&
+              calculationSignature(item) === signature
+            );
+          });
 
       if (duplicate) {
         setLastSaved(duplicate);
@@ -211,13 +247,27 @@ export default function Calculator() {
         return;
       }
 
-      addCalculation(record);
-      setLastSaved(record);
-      showToast(
-        "success",
-        "Calculation saved",
-        `"${record.productName}" has been added to your saved calculations.`,
-      );
+      let savedRecord;
+      if (editingId) {
+        savedRecord = updateCalculation(record);
+        setEditingId(null);
+        const url = new URL(window.location.href);
+        url.searchParams.delete("edit");
+        window.history.replaceState(window.history.state, "", url);
+        showToast(
+          "success",
+          "Calculation updated",
+          `"${record.productName}" has been updated in your saved calculations.`,
+        );
+      } else {
+        savedRecord = addCalculation(record);
+        showToast(
+          "success",
+          "Calculation saved",
+          `"${record.productName}" has been added to your saved calculations.`,
+        );
+      }
+      setLastSaved(savedRecord);
     } catch {
       showToast(
         "error",
@@ -234,6 +284,12 @@ export default function Calculator() {
     setForm(EMPTY_FORM);
     setErrors({});
     setLastSaved(null);
+    setEditingId(null);
+    const url = new URL(window.location.href);
+    if (url.searchParams.has("edit")) {
+      url.searchParams.delete("edit");
+      window.history.replaceState(window.history.state, "", url);
+    }
     showToast(
       "info",
       "Calculator cleared",
@@ -255,12 +311,35 @@ export default function Calculator() {
             <CalculatorIcon />
           </span>
           <div>
-            <h2>Your numbers</h2>
-            <p>Fill in the fields below. Results update as you type.</p>
+            <h2>{editingId ? "Edit calculation" : "Your numbers"}</h2>
+            <p>
+              {editingId
+                ? "Update your figures, then save the changes."
+                : "Fill in the fields below. Results update as you type."}
+            </p>
           </div>
         </div>
 
         <div className="field-grid">
+          <div className="field field-full">
+            <label htmlFor="field-businessName">Business name</label>
+            <input
+              id="field-businessName"
+              name="businessName"
+              className="input"
+              type="text"
+              maxLength={80}
+              autoComplete="organization"
+              placeholder="e.g. Ada's Market"
+              value={form.businessName}
+              onChange={updateField}
+              aria-describedby="businessName-hint"
+            />
+            <p className="field-hint" id="businessName-hint">
+              Optional. Add a business name to help organize your history.
+            </p>
+          </div>
+
           <div
             className={`field field-full ${errorFor("productName") ? "has-error" : ""}`}
           >
@@ -446,7 +525,7 @@ export default function Calculator() {
             onClick={handleReset}
           >
             <ResetIcon />
-            Reset
+            Clear All
           </button>
         </div>
       </form>
@@ -530,7 +609,7 @@ export default function Calculator() {
           ) : (
             <>
               <SaveIcon />
-              Save Calculation
+              {editingId ? "Update Calculation" : "Save Calculation"}
             </>
           )}
         </button>
@@ -540,13 +619,13 @@ export default function Calculator() {
             <CheckIcon />
             <span>
               Saved to history.{" "}
-              <Link href="/saved">View saved calculations</Link>
+              <AppLink href="/records">View saved calculations</AppLink>
             </span>
           </div>
         ) : (
           <p className="results-note">
             <LockIcon />
-            Saved privately in this browser only.
+            Saved in this browser only. Not sent to a server.
           </p>
         )}
       </aside>

@@ -1,16 +1,23 @@
 /** @type {import('next').NextConfig} */
 const isGitHubPages = process.env.GITHUB_PAGES === "true";
+const isCapacitorBuild = process.env.CAPACITOR_BUILD === "true";
 
 const nextConfig = {
   reactStrictMode: true,
+  env: {
+    NEXT_PUBLIC_APP_BASE_PATH: isGitHubPages ? "/profitmate-nigeria" : "",
+    NEXT_PUBLIC_APP_TRAILING_SLASH:
+      isGitHubPages || isCapacitorBuild ? "true" : "false",
+    NEXT_PUBLIC_CAPACITOR_BUILD: isCapacitorBuild ? "true" : "false",
+  },
   // GitHub Pages serves this project from a repository subpath.
   // Local dev/build stay unchanged; only the Pages workflow sets GITHUB_PAGES=true.
-  ...(isGitHubPages
+  ...(isGitHubPages || isCapacitorBuild
     ? {
         output: "export",
-        basePath: "/profitmate-nigeria",
         trailingSlash: true,
         images: { unoptimized: true },
+        ...(isGitHubPages ? { basePath: "/profitmate-nigeria" } : {}),
       }
     : {}),
 };
