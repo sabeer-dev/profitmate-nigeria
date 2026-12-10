@@ -31,6 +31,19 @@ npm run build
 npm run start
 ```
 
+## Deployment
+
+The site is deployed to GitHub Pages at [sabeer-dev.github.io/profitmate-nigeria](https://sabeer-dev.github.io/profitmate-nigeria/). Pushes to `main` trigger `.github/workflows/deploy.yml`, which builds a static export with `GITHUB_PAGES=true` (sets the repository `basePath` and `output: "export"`) and publishes the `out` folder.
+
+To reproduce the Pages build locally:
+
+```bash
+# PowerShell
+$env:GITHUB_PAGES="true"; npm run build
+# macOS / Linux
+GITHUB_PAGES=true npm run build
+```
+
 ## Tech stack
 
 - Next.js (App Router)
