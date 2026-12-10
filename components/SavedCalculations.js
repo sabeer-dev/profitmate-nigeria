@@ -369,9 +369,9 @@ export default function SavedCalculations() {
                           {initial}
                         </span>
                         <div className="saved-title-copy">
-                          <h3 title={record.productName}>
+                          <h2 title={record.productName}>
                             {record.productName}
-                          </h3>
+                          </h2>
                           {record.businessName ? (
                             <p className="saved-business">
                               {record.businessName}

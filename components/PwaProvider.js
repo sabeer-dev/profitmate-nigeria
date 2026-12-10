@@ -38,28 +38,30 @@ export default function PwaProvider({ children }) {
     window.addEventListener("beforeinstallprompt", captureInstallPrompt);
     window.addEventListener("appinstalled", handleInstalled);
 
-    if ("serviceWorker" in navigator && window.isSecureContext) {
-      const basePath = process.env.NEXT_PUBLIC_APP_BASE_PATH || "";
-      const workerUrl = new URL(`${basePath}/sw.js`, window.location.origin);
-      workerUrl.searchParams.set(
-        "trailingSlash",
-        process.env.NEXT_PUBLIC_APP_TRAILING_SLASH || "false",
-      );
-      navigator.serviceWorker
-        .register(workerUrl.href, {
-          scope: `${basePath}/`,
-          updateViaCache: "none",
-        })
-        .catch((error) => {
-          console.error("Service worker registration failed.", error);
-          setServiceWorkerError(
-            "Offline app-shell setup failed. Reopen Business Record while online to try again.",
-          );
-        });
-    } else {
-      setServiceWorkerError(
-        "Offline app-shell support requires HTTPS or localhost and a browser with service worker support.",
-      );
+    if (process.env.NODE_ENV === "production") {
+      if ("serviceWorker" in navigator && window.isSecureContext) {
+        const basePath = process.env.NEXT_PUBLIC_APP_BASE_PATH || "";
+        const workerUrl = new URL(`${basePath}/sw.js`, window.location.origin);
+        workerUrl.searchParams.set(
+          "trailingSlash",
+          process.env.NEXT_PUBLIC_APP_TRAILING_SLASH || "false",
+        );
+        navigator.serviceWorker
+          .register(workerUrl.href, {
+            scope: `${basePath}/`,
+            updateViaCache: "none",
+          })
+          .catch((error) => {
+            console.error("Service worker registration failed.", error);
+            setServiceWorkerError(
+              "Offline app-shell setup failed. Reopen Business Record while online to try again.",
+            );
+          });
+      } else {
+        setServiceWorkerError(
+          "Offline app-shell support requires HTTPS or localhost and a browser with service worker support.",
+        );
+      }
     }
 
     return () => {

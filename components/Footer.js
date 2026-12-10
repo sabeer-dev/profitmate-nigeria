@@ -30,7 +30,7 @@ export default function Footer() {
           </div>
 
           <div className="footer-column">
-            <h3>Explore</h3>
+            <h2>Explore</h2>
             <AppLink href="/">Home</AppLink>
             <AppLink href="/calculator">
               <CalculatorIcon />
@@ -51,7 +51,7 @@ export default function Footer() {
           </div>
 
           <div className="footer-column">
-            <h3>Get started</h3>
+            <h2>Get started</h2>
             <p className="footer-note">
               Enter your buying price, selling price, quantity and extra costs.
               Business Record does the rest.
