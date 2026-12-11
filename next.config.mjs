@@ -19,7 +19,18 @@ const nextConfig = {
         images: { unoptimized: true },
         ...(isGitHubPages ? { basePath: "/profitmate-nigeria" } : {}),
       }
-    : {}),
+    : {
+        async redirects() {
+          return [
+            {
+              source: "/apk",
+              destination:
+                "https://github.com/sabeer-dev/profitmate-nigeria/releases/download/android-latest/business-record-android.apk",
+              permanent: false,
+            },
+          ];
+        },
+      }),
 };
 
 export default nextConfig;
