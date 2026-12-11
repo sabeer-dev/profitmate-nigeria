@@ -40,6 +40,12 @@ jobs:
           distribution: temurin
           java-version: "21"
 
+      - name: Cache debug signing key
+        uses: actions/cache@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: business-record-debug-keystore-v1
+
       - name: Build debug APK
         working-directory: android
         run: |
