@@ -15,9 +15,12 @@
     "@capacitor/android": "^9.1.1",
     "@capacitor/app": "^9.0.2",
     "@capacitor/core": "^9.1.1",
+    "@supabase/ssr": "^0.12.7",
+    "@supabase/supabase-js": "^2.120.0",
     "next": "^16.5.1",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "zod": "^4.6.7"
   },
   "engines": {
     "node": ">=20.9.0"

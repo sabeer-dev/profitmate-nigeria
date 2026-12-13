@@ -1,4 +1,5 @@
 import HomeDashboard from "@/components/HomeDashboard";
+import CloudPromo from "@/components/cloud/CloudPromo";
 
 export const metadata = {
   title: "Home",
@@ -7,5 +8,10 @@ export const metadata = {
 };
 
 export default function HomePage() {
-  return <HomeDashboard />;
+  return (
+    <>
+      <CloudPromo />
+      <HomeDashboard />
+    </>
+  );
 }

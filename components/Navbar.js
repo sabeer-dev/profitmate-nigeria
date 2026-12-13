@@ -6,6 +6,7 @@ import InstallAppButton from "./InstallAppButton";
 import AppLink from "./AppLink";
 import {
   CalculatorIcon,
+  ChartIcon,
   HomeIcon,
   ProfileIcon,
   ReceiptIcon,
@@ -14,6 +15,7 @@ import {
 
 const links = [
   { href: "/", label: "Home", Icon: HomeIcon },
+  { href: "/app", label: "Business", Icon: ChartIcon },
   { href: "/calculator", label: "Calculator", Icon: CalculatorIcon },
   { href: "/records", label: "Records", Icon: ReceiptIcon },
   { href: "/expenses", label: "Expenses", Icon: WalletIcon },
@@ -43,6 +45,9 @@ export default function Navbar() {
             ))}
           </nav>
           <div className="header-actions">
+            <AppLink href="/login" className="btn btn-ghost header-signin">
+              Sign in
+            </AppLink>
             <InstallAppButton className="btn btn-primary header-cta" />
           </div>
         </div>
