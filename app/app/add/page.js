@@ -21,7 +21,7 @@ export default async function AddRecordPage() {
           <p className="simple-kicker">Add Record</p>
           <h1>Record money in or out</h1>
           <p className="simple-subtitle">
-            Choose Income or Expense, enter the amount, and save.
+            Save a professional transaction record with amount, category, date, and payment method.
           </p>
         </div>
         <Link href="/app/records" className="simple-text-link">

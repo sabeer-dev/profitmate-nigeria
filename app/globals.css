@@ -7274,7 +7274,7 @@ body {
 /* Summary */
 .summary-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 14px;
 }
 
@@ -7773,7 +7773,7 @@ body {
     left: 10px;
     z-index: 50;
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(5, minmax(0, 1fr));
     gap: 3px;
     padding: 6px;
     border: 1px solid rgba(214, 235, 250, 0.95);
@@ -8005,4 +8005,455 @@ body {
 
 .summary-profit .summary-note {
   color: rgba(255, 255, 255, 0.82);
+}
+
+/* ------------------------------------------------------------------
+   Business Record upgrade: dashboard charts, filters, analytics
+   ------------------------------------------------------------------ */
+
+/* Currency values must never inherit a line-through from any ancestor. */
+.summary-card strong,
+.summary-card p,
+.summary-note,
+.recent-amount,
+.record-amount,
+.month-profit-pill strong,
+.records-summary-strip strong,
+.analytics-table td,
+.analytics-table th {
+  text-decoration: none;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Dashboard layout */
+.dashboard-panels {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.month-profit-pill {
+  display: grid;
+  gap: 2px;
+  flex: 0 0 auto;
+  padding: 8px 12px;
+  border: 1px solid #d6ebfa;
+  border-radius: 12px;
+  background: #f8fcff;
+  text-align: right;
+}
+
+.month-profit-pill span {
+  color: #6b7a8d;
+  font-size: 10.5px;
+  font-weight: 700;
+}
+
+.month-profit-pill strong {
+  font-size: 13px;
+  font-weight: 850;
+  font-variant-numeric: tabular-nums;
+}
+
+.is-profit {
+  color: #0f7a4f;
+}
+
+.is-loss,
+.is-expense-text {
+  color: #b23a2e;
+}
+
+.is-profit-text {
+  color: #0f7a4f;
+}
+
+/* Income vs expenses bars */
+.chart-wrap {
+  display: grid;
+  gap: 12px;
+}
+
+.chart-legend {
+  display: flex;
+  gap: 16px;
+  color: #5b6b7e;
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+.chart-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.legend-dot {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 3px;
+}
+
+.legend-dot.is-income {
+  background: var(--brand-blue);
+}
+
+.legend-dot.is-expense {
+  background: #e0907d;
+}
+
+.bars-chart {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 10px;
+  align-items: end;
+  min-height: 170px;
+  padding: 10px 4px 0;
+  border-bottom: 1px solid #e1eff9;
+}
+
+.bars-group {
+  display: grid;
+  grid-template-rows: 1fr auto;
+  gap: 8px;
+  height: 170px;
+}
+
+.bars-pair {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 4px;
+  height: 100%;
+  min-height: 0;
+}
+
+.bar {
+  width: min(16px, 42%);
+  min-height: 2px;
+  border-radius: 5px 5px 2px 2px;
+  transition: height 0.25s ease;
+}
+
+.bar.is-income {
+  background: linear-gradient(180deg, #55b7f1, var(--brand-blue));
+}
+
+.bar.is-expense {
+  background: linear-gradient(180deg, #f0ae9f, #d0674d);
+}
+
+.bar-label {
+  color: #7b8a9b;
+  font-size: 10.5px;
+  font-weight: 700;
+  text-align: center;
+}
+
+/* Profit and loss diverging chart */
+.diverging-chart {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 10px;
+  min-height: 190px;
+  padding: 6px 4px 0;
+}
+
+.diverging-group {
+  display: grid;
+  grid-template-rows: 1fr auto;
+  gap: 8px;
+  height: 190px;
+}
+
+.diverging-track {
+  position: relative;
+  height: 100%;
+  border-radius: 8px;
+  background: linear-gradient(180deg, #fbfdff, #f2f9ff);
+}
+
+.diverging-track::before {
+  position: absolute;
+  top: 50%;
+  right: 0;
+  left: 0;
+  height: 1px;
+  background: #cfe4f4;
+  content: "";
+}
+
+.diverging-bar {
+  position: absolute;
+  right: 18%;
+  left: 18%;
+  min-height: 2px;
+  border-radius: 5px;
+}
+
+.diverging-bar.is-profit {
+  background: linear-gradient(180deg, #4dc292, #0f7a4f);
+}
+
+.diverging-bar.is-loss {
+  background: linear-gradient(180deg, #e0907d, #b23a2e);
+}
+
+/* Record filters and summary strip */
+.records-toolbar-rich {
+  flex-wrap: wrap;
+}
+
+.records-filters {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid #e1eff9;
+  border-radius: 14px;
+  background: #fbfdff;
+}
+
+.filter-field {
+  display: grid;
+  gap: 5px;
+  flex: 1 1 140px;
+  min-width: 0;
+}
+
+.filter-field > span {
+  color: #5b6b7e;
+  font-size: 11px;
+  font-weight: 750;
+}
+
+.filter-field .input {
+  height: 42px;
+  font-size: 13px;
+}
+
+.filter-actions {
+  display: flex;
+  flex: 0 0 auto;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.records-summary-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  padding: 12px 14px;
+  border: 1px solid #d6ebfa;
+  border-radius: 12px;
+  background: var(--brand-blue-soft);
+  color: #47617a;
+  font-size: 12px;
+}
+
+.records-summary-strip strong {
+  color: var(--brand-blue-dark);
+  font-weight: 850;
+  font-variant-numeric: tabular-nums;
+}
+
+.records-summary-strip .is-income-text {
+  color: #0f7a4f;
+}
+
+.records-summary-strip .is-expense-text {
+  color: #b23a2e;
+}
+
+.record-meta-pill {
+  display: inline-flex;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: #eef7ff;
+  color: #3d6a8c;
+  font-size: 10.5px;
+  font-weight: 700;
+}
+
+.record-notes {
+  margin-top: 6px !important;
+  padding-left: 9px;
+  border-left: 2px solid #d6ebfa;
+  color: #6b7a8d !important;
+  font-size: 11.5px !important;
+}
+
+/* Pagination */
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding-top: 14px;
+  border-top: 1px solid #edf5fc;
+  color: #5b6b7e;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+/* Analytics */
+.analytics-periods {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.analytics-period-card {
+  align-content: start;
+}
+
+.analytics-period-card strong {
+  font-size: clamp(1.15rem, 2.8vw, 1.5rem);
+}
+
+.analytics-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  align-items: start;
+}
+
+.analytics-table-wrap {
+  overflow-x: auto;
+  border: 1px solid #e1eff9;
+  border-radius: 14px;
+}
+
+.analytics-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.analytics-table th,
+.analytics-table td {
+  padding: 11px 14px;
+  border-top: 1px solid #edf5fc;
+  font-size: 12.5px;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.analytics-table thead th {
+  border-top: 0;
+  background: #f8fcff;
+  color: #5b6b7e;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.analytics-table tbody th {
+  color: var(--brand-blue-dark);
+  font-weight: 800;
+  text-align: left;
+}
+
+@media (max-width: 900px) {
+  .dashboard-panels,
+  .analytics-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .analytics-periods {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 560px) {
+  .analytics-periods {
+    grid-template-columns: 1fr;
+  }
+
+  .bars-chart,
+  .bars-group {
+    min-height: 150px;
+    height: 150px;
+  }
+
+  .diverging-chart,
+  .diverging-group {
+    min-height: 160px;
+    height: 160px;
+  }
+
+  .month-profit-pill {
+    text-align: left;
+  }
+
+  .simple-panel-head {
+    flex-wrap: wrap;
+  }
+}
+
+/* Printed/exported records should be clean */
+@media print {
+  .simple-header,
+  .simple-nav,
+  .simple-mobile-nav,
+  .records-toolbar,
+  .records-filters,
+  .filter-actions,
+  .pagination,
+  .record-actions,
+  .simple-page-head .btn,
+  .simple-text-link {
+    display: none !important;
+  }
+
+  .simple-main {
+    width: 100%;
+    padding: 0;
+  }
+
+  .simple-panel {
+    border: 0;
+    box-shadow: none;
+    padding: 0;
+  }
+
+  .record-card {
+    break-inside: avoid;
+    border-color: #ddd;
+  }
+
+  body {
+    background: #fff;
+  }
+}
+
+@media (min-width: 761px) and (max-width: 1000px) {
+  .summary-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Keep the currency typography crisp and free of strikethrough decorations. */
+.summary-card strong,
+.recent-amount,
+.record-amount {
+  text-decoration-line: none;
+  text-decoration-style: solid;
 }

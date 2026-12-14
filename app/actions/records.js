@@ -16,6 +16,14 @@ const date = z
   .trim()
   .regex(/^\d{4}-\d{2}-\d{2}$/, "Choose a valid date.");
 
+const optionalText = (max, label) =>
+  z
+    .string()
+    .trim()
+    .max(max, `${label} is too long.`)
+    .optional()
+    .default("");
+
 const recordFields = {
   title: z
     .string()
@@ -27,12 +35,10 @@ const recordFields = {
   }),
   amount,
   date,
-  description: z
-    .string()
-    .trim()
-    .max(1000, "Description is too long.")
-    .optional()
-    .default(""),
+  category: optionalText(60, "Category"),
+  payment_method: optionalText(40, "Payment method"),
+  description: optionalText(1000, "Description"),
+  notes: optionalText(1000, "Notes"),
 };
 
 const createSchema = z.object(recordFields);
@@ -50,7 +56,10 @@ function payload(values) {
     record_type: values.type,
     amount: values.amount,
     record_date: values.date,
+    category: values.category || null,
+    payment_method: values.payment_method || null,
     description: values.description || null,
+    notes: values.notes || null,
   };
 }
 

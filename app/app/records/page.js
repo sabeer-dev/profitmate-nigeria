@@ -15,7 +15,7 @@ export default async function RecordsPage() {
 
   const { data: records, error } = await supabase
     .from("business_records")
-    .select("id, title, record_type, amount, record_date, description, created_at")
+    .select("id, title, record_type, amount, record_date, description, category, payment_method, notes, created_at")
     .eq("user_id", user.id)
     .order("record_date", { ascending: false })
     .order("created_at", { ascending: false });

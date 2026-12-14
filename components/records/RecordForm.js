@@ -2,6 +2,11 @@
 
 import { useActionState, useEffect, useState } from "react";
 import { createRecord } from "@/app/actions/records";
+import {
+  EXPENSE_CATEGORIES,
+  INCOME_CATEGORIES,
+  PAYMENT_METHODS,
+} from "@/lib/records";
 import { CheckIcon, SaveIcon } from "@/components/Icons";
 
 const initialState = { status: "idle", message: "" };
@@ -12,12 +17,16 @@ export default function RecordForm({ today }) {
     initialState,
   );
   const [formVersion, setFormVersion] = useState(0);
+  const [type, setType] = useState("income");
 
   useEffect(() => {
     if (state.status === "success") {
       setFormVersion((version) => version + 1);
+      setType("income");
     }
   }, [state]);
+
+  const categories = type === "income" ? INCOME_CATEGORIES : EXPENSE_CATEGORIES;
 
   return (
     <form key={formVersion} action={formAction} className="record-form">
@@ -35,23 +44,15 @@ export default function RecordForm({ today }) {
       ) : null}
 
       <div className="field-grid">
-        <div className="field field-full">
-          <label htmlFor="title">Title</label>
-          <input
-            id="title"
-            name="title"
-            className="input"
-            type="text"
-            placeholder="e.g. Sold 2 bags of rice"
-            maxLength={160}
-            required
-            autoComplete="off"
-          />
-        </div>
-
         <div className="field">
           <label htmlFor="type">Type</label>
-          <select id="type" name="type" className="input" defaultValue="income">
+          <select
+            id="type"
+            name="type"
+            className="input"
+            value={type}
+            onChange={(event) => setType(event.target.value)}
+          >
             <option value="income">Income</option>
             <option value="expense">Expense</option>
           </select>
@@ -77,8 +78,34 @@ export default function RecordForm({ today }) {
           </div>
         </div>
 
+        <div className="field field-full">
+          <label htmlFor="title">Description / Title</label>
+          <input
+            id="title"
+            name="title"
+            className="input"
+            type="text"
+            placeholder="e.g. Sold 2 bags of rice"
+            maxLength={160}
+            required
+            autoComplete="off"
+          />
+        </div>
+
         <div className="field">
-          <label htmlFor="date">Date</label>
+          <label htmlFor="category">Category</label>
+          <select id="category" name="category" className="input" defaultValue="">
+            <option value="">Select category</option>
+            {categories.map((category) => (
+              <option key={category} value={category}>
+                {category}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <div className="field">
+          <label htmlFor="date">Transaction date</label>
           <input
             id="date"
             name="date"
@@ -89,17 +116,34 @@ export default function RecordForm({ today }) {
           />
         </div>
 
+        <div className="field">
+          <label htmlFor="payment_method">Payment method</label>
+          <select
+            id="payment_method"
+            name="payment_method"
+            className="input"
+            defaultValue=""
+          >
+            <option value="">Select method</option>
+            {PAYMENT_METHODS.map((method) => (
+              <option key={method} value={method}>
+                {method}
+              </option>
+            ))}
+          </select>
+        </div>
+
         <div className="field field-full">
-          <label htmlFor="description">
-            Description <span className="field-optional">(optional)</span>
+          <label htmlFor="notes">
+            Notes <span className="field-optional">(optional)</span>
           </label>
           <textarea
-            id="description"
-            name="description"
+            id="notes"
+            name="notes"
             className="input textarea"
             rows={4}
             maxLength={1000}
-            placeholder="Add a short note about this record"
+            placeholder="Add any extra detail about this transaction"
           />
         </div>
       </div>

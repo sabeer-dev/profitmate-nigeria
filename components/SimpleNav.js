@@ -4,10 +4,22 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { HomeIcon, PlusIcon, ReceiptIcon } from "@/components/Icons";
 
+function AnalyticsIcon() {
+  return (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M4 20h16" />
+      <path d="M7 16V9" />
+      <path d="M12 16V5" />
+      <path d="M17 16v-7" />
+    </svg>
+  );
+}
+
 const links = [
   { href: "/app", label: "Dashboard", Icon: HomeIcon },
   { href: "/app/add", label: "Add Record", Icon: PlusIcon },
   { href: "/app/records", label: "My Records", Icon: ReceiptIcon },
+  { href: "/app/analytics", label: "Analytics", Icon: AnalyticsIcon },
 ];
 
 function SignOutIcon() {

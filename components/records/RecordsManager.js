@@ -5,8 +5,13 @@ import { useRouter } from "next/navigation";
 import { deleteRecord, updateRecord } from "@/app/actions/records";
 import { formatNaira } from "@/lib/format";
 import {
+  EXPENSE_CATEGORIES,
+  INCOME_CATEGORIES,
+  PAYMENT_METHODS,
   formatRecordDate,
+  getTotals,
   recordTypeLabel,
+  recordsToCsv,
 } from "@/lib/records";
 import {
   EditIcon,
@@ -16,13 +21,13 @@ import {
 } from "@/components/Icons";
 
 const initialState = { status: "idle", message: "" };
+const PAGE_SIZE = 10;
 
 function EditRecordForm({ record, onDone }) {
   const router = useRouter();
-  const [state, formAction, isPending] = useActionState(
-    updateRecord,
-    initialState,
-  );
+  const [state, formAction, isPending] = useActionState(updateRecord, initialState);
+  const [type, setType] = useState(record.record_type);
+  const categories = type === "income" ? INCOME_CATEGORIES : EXPENSE_CATEGORIES;
 
   useEffect(() => {
     if (state.status === "success") {
@@ -36,33 +41,18 @@ function EditRecordForm({ record, onDone }) {
       <input type="hidden" name="id" value={record.id} />
 
       {state.status === "error" ? (
-        <div className="simple-alert simple-alert-error" role="alert">
-          {state.message}
-        </div>
+        <div className="simple-alert simple-alert-error" role="alert">{state.message}</div>
       ) : null}
 
       <div className="field-grid">
         <div className="field field-full">
-          <label htmlFor={`title-${record.id}`}>Title</label>
-          <input
-            id={`title-${record.id}`}
-            name="title"
-            className="input"
-            type="text"
-            defaultValue={record.title}
-            maxLength={160}
-            required
-          />
+          <label htmlFor={`title-${record.id}`}>Description / Title</label>
+          <input id={`title-${record.id}`} name="title" className="input" type="text" defaultValue={record.title} maxLength={160} required />
         </div>
 
         <div className="field">
           <label htmlFor={`type-${record.id}`}>Type</label>
-          <select
-            id={`type-${record.id}`}
-            name="type"
-            className="input"
-            defaultValue={record.record_type}
-          >
+          <select id={`type-${record.id}`} name="type" className="input" value={type} onChange={(e) => setType(e.target.value)}>
             <option value="income">Income</option>
             <option value="expense">Expense</option>
           </select>
@@ -71,58 +61,47 @@ function EditRecordForm({ record, onDone }) {
         <div className="field">
           <label htmlFor={`amount-${record.id}`}>Amount (₦)</label>
           <div className="input-wrap">
-            <span className="input-prefix" aria-hidden="true">
-              ₦
-            </span>
-            <input
-              id={`amount-${record.id}`}
-              name="amount"
-              className="input input-has-prefix"
-              type="number"
-              inputMode="decimal"
-              step="0.01"
-              min="0.01"
-              defaultValue={record.amount}
-              required
-            />
+            <span className="input-prefix" aria-hidden="true">₦</span>
+            <input id={`amount-${record.id}`} name="amount" className="input input-has-prefix" type="number" inputMode="decimal" step="0.01" min="0.01" defaultValue={record.amount} required />
           </div>
         </div>
 
         <div className="field">
-          <label htmlFor={`date-${record.id}`}>Date</label>
-          <input
-            id={`date-${record.id}`}
-            name="date"
-            className="input"
-            type="date"
-            defaultValue={record.record_date}
-            required
-          />
+          <label htmlFor={`category-${record.id}`}>Category</label>
+          <select id={`category-${record.id}`} name="category" className="input" defaultValue={record.category || ""}>
+            <option value="">Select category</option>
+            {categories.map((category) => (
+              <option key={category} value={category}>{category}</option>
+            ))}
+          </select>
+        </div>
+
+        <div className="field">
+          <label htmlFor={`date-${record.id}`}>Transaction date</label>
+          <input id={`date-${record.id}`} name="date" className="input" type="date" defaultValue={record.record_date} required />
+        </div>
+
+        <div className="field">
+          <label htmlFor={`payment-${record.id}`}>Payment method</label>
+          <select id={`payment-${record.id}`} name="payment_method" className="input" defaultValue={record.payment_method || ""}>
+            <option value="">Select method</option>
+            {PAYMENT_METHODS.map((method) => (
+              <option key={method} value={method}>{method}</option>
+            ))}
+          </select>
         </div>
 
         <div className="field field-full">
-          <label htmlFor={`description-${record.id}`}>
-            Description <span className="field-optional">(optional)</span>
-          </label>
-          <textarea
-            id={`description-${record.id}`}
-            name="description"
-            className="input textarea"
-            rows={3}
-            maxLength={1000}
-            defaultValue={record.description || ""}
-          />
+          <label htmlFor={`notes-${record.id}`}>Notes <span className="field-optional">(optional)</span></label>
+          <textarea id={`notes-${record.id}`} name="notes" className="input textarea" rows={3} maxLength={1000} defaultValue={record.notes || record.description || ""} />
         </div>
       </div>
 
       <div className="record-edit-actions">
         <button type="submit" className="btn btn-primary btn-small" disabled={isPending}>
-          <SaveIcon />
-          {isPending ? "Saving…" : "Save changes"}
+          <SaveIcon />{isPending ? "Saving…" : "Save changes"}
         </button>
-        <button type="button" className="btn btn-ghost btn-small" onClick={onDone}>
-          Cancel
-        </button>
+        <button type="button" className="btn btn-ghost btn-small" onClick={onDone}>Cancel</button>
       </div>
     </form>
   );
@@ -130,15 +109,10 @@ function EditRecordForm({ record, onDone }) {
 
 function DeleteRecordButton({ record }) {
   const router = useRouter();
-  const [state, formAction, isPending] = useActionState(
-    deleteRecord,
-    initialState,
-  );
+  const [state, formAction, isPending] = useActionState(deleteRecord, initialState);
 
   useEffect(() => {
-    if (state.status === "success") {
-      router.refresh();
-    }
+    if (state.status === "success") router.refresh();
   }, [state, router]);
 
   return (
@@ -152,170 +126,159 @@ function DeleteRecordButton({ record }) {
       }}
     >
       <input type="hidden" name="id" value={record.id} />
-      <button
-        type="submit"
-        className="btn btn-danger-ghost btn-small"
-        disabled={isPending}
-      >
-        <TrashIcon />
-        {isPending ? "Deleting…" : "Delete"}
+      <button type="submit" className="btn btn-danger-ghost btn-small" disabled={isPending}>
+        <TrashIcon />{isPending ? "Deleting…" : "Delete"}
       </button>
-      {state.status === "error" ? (
-        <span className="record-action-error" role="alert">
-          {state.message}
-        </span>
-      ) : null}
+      {state.status === "error" ? <span className="record-action-error" role="alert">{state.message}</span> : null}
     </form>
-  );
-}
-
-function RecordCard({ record, onEdit }) {
-  return (
-    <article className="record-card">
-      <div className="record-card-main">
-        <div className="record-card-top">
-          <span
-            className={`record-type ${
-              record.record_type === "income" ? "is-income" : "is-expense"
-            }`}
-          >
-            {recordTypeLabel(record.record_type)}
-          </span>
-          <span className="record-date">{formatRecordDate(record.record_date)}</span>
-        </div>
-
-        <h2>{record.title}</h2>
-        {record.description ? <p>{record.description}</p> : null}
-      </div>
-
-      <div className="record-card-side">
-        <strong
-          className={`record-amount ${
-            record.record_type === "income" ? "is-income" : "is-expense"
-          }`}
-        >
-          {record.record_type === "income" ? "+" : "−"}
-          {formatNaira(record.amount)}
-        </strong>
-
-        <div className="record-actions">
-          <button
-            type="button"
-            className="btn btn-ghost btn-small"
-            onClick={onEdit}
-          >
-            <EditIcon />
-            Edit
-          </button>
-          <DeleteRecordButton record={record} />
-        </div>
-      </div>
-    </article>
   );
 }
 
 export default function RecordsManager({ records }) {
   const [query, setQuery] = useState("");
   const [type, setType] = useState("all");
+  const [category, setCategory] = useState("all");
+  const [from, setFrom] = useState("");
+  const [to, setTo] = useState("");
   const [editingId, setEditingId] = useState(null);
+  const [page, setPage] = useState(1);
+
+  const categories = useMemo(() => {
+    const values = new Set(records.map((r) => r.category).filter(Boolean));
+    return Array.from(values).sort();
+  }, [records]);
 
   const filtered = useMemo(() => {
     const search = query.trim().toLowerCase();
-
     return records.filter((record) => {
       if (type !== "all" && record.record_type !== type) return false;
+      if (category !== "all" && (record.category || "") !== category) return false;
+      if (from && record.record_date < from) return false;
+      if (to && record.record_date > to) return false;
       if (!search) return true;
-
-      return (
-        record.title.toLowerCase().includes(search) ||
-        (record.description || "").toLowerCase().includes(search)
-      );
+      const haystack = [record.title, record.description, record.notes, record.category, record.payment_method].filter(Boolean).join(" ").toLowerCase();
+      return haystack.includes(search);
     });
-  }, [records, query, type]);
+  }, [records, query, type, category, from, to]);
+
+  useEffect(() => { setPage(1); }, [query, type, category, from, to]);
+
+  const totals = getTotals(filtered);
+  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  const safePage = Math.min(page, totalPages);
+  const pageRows = filtered.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
+
+  function exportCsv() {
+    const blob = new Blob([recordsToCsv(filtered)], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `business-records-${new Date().toISOString().slice(0, 10)}.csv`;
+    link.click();
+    URL.revokeObjectURL(url);
+  }
+
+  function exportPdf() {
+    window.print();
+  }
 
   return (
     <section className="simple-panel records-panel">
-      <div className="records-toolbar">
+      <div className="records-toolbar records-toolbar-rich">
         <div className="search-wrap">
           <SearchIcon />
-          <input
-            type="search"
-            className="input search-input"
-            placeholder="Search by title or description"
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            aria-label="Search records"
-          />
+          <input type="search" className="input search-input" placeholder="Search records" value={query} onChange={(event) => setQuery(event.target.value)} aria-label="Search records" />
         </div>
 
         <div className="filter-pills" aria-label="Filter by type">
-          {[
-            ["all", "All"],
-            ["income", "Income"],
-            ["expense", "Expense"],
-          ].map(([value, label]) => (
-            <button
-              key={value}
-              type="button"
-              className={`filter-pill ${type === value ? "is-active" : ""}`}
-              onClick={() => setType(value)}
-              aria-pressed={type === value}
-            >
-              {label}
-            </button>
+          {[["all", "All"], ["income", "Income"], ["expense", "Expense"]].map(([value, label]) => (
+            <button key={value} type="button" className={`filter-pill ${type === value ? "is-active" : ""}`} onClick={() => setType(value)} aria-pressed={type === value}>{label}</button>
           ))}
         </div>
       </div>
 
-      <p className="results-count">
-        {filtered.length} {filtered.length === 1 ? "record" : "records"}
-      </p>
+      <div className="records-filters">
+        <label className="filter-field">
+          <span>Category</span>
+          <select className="input" value={category} onChange={(e) => setCategory(e.target.value)}>
+            <option value="all">All categories</option>
+            {categories.map((value) => <option key={value} value={value}>{value}</option>)}
+          </select>
+        </label>
+        <label className="filter-field">
+          <span>From</span>
+          <input className="input" type="date" value={from} onChange={(e) => setFrom(e.target.value)} />
+        </label>
+        <label className="filter-field">
+          <span>To</span>
+          <input className="input" type="date" value={to} onChange={(e) => setTo(e.target.value)} />
+        </label>
+        <div className="filter-actions">
+          <button type="button" className="btn btn-ghost btn-small" onClick={exportCsv}>Export Excel (CSV)</button>
+          <button type="button" className="btn btn-ghost btn-small" onClick={exportPdf}>Export PDF</button>
+        </div>
+      </div>
 
-      {filtered.length === 0 ? (
+      <div className="records-summary-strip">
+        <span><strong>{filtered.length}</strong> records</span>
+        <span>Income: <strong className="is-income-text">{formatNaira(totals.income)}</strong></span>
+        <span>Expenses: <strong className="is-expense-text">{formatNaira(totals.expenses)}</strong></span>
+        <span>Profit: <strong className={totals.profit < 0 ? "is-expense-text" : "is-income-text"}>{formatNaira(totals.profit)}</strong></span>
+      </div>
+
+      {pageRows.length === 0 ? (
         <div className="simple-empty">
-          <span className="simple-empty-icon">
-            <SearchIcon />
-          </span>
+          <span className="simple-empty-icon"><SearchIcon /></span>
           <h2>{records.length === 0 ? "No records yet" : "No matching records"}</h2>
-          <p>
-            {records.length === 0
-              ? "Add your first income or expense to get started."
-              : "Try a different search or filter."}
-          </p>
+          <p>{records.length === 0 ? "Add your first income or expense to get started." : "Try a different search or filter."}</p>
           {records.length > 0 ? (
-            <button
-              type="button"
-              className="btn btn-ghost"
-              onClick={() => {
-                setQuery("");
-                setType("all");
-              }}
-            >
-              Clear search and filter
-            </button>
+            <button type="button" className="btn btn-ghost" onClick={() => { setQuery(""); setType("all"); setCategory("all"); setFrom(""); setTo(""); }}>Clear filters</button>
           ) : null}
         </div>
       ) : (
         <div className="record-list">
-          {filtered.map((record) => (
+          {pageRows.map((record) => (
             <div key={record.id}>
               {editingId === record.id ? (
                 <div className="record-card record-card-editing">
-                  <EditRecordForm
-                    record={record}
-                    onDone={() => setEditingId(null)}
-                  />
+                  <EditRecordForm record={record} onDone={() => setEditingId(null)} />
                 </div>
               ) : (
-                <RecordCard
-                  record={record}
-                  onEdit={() => setEditingId(record.id)}
-                />
+                <article className="record-card">
+                  <div className="record-card-main">
+                    <div className="record-card-top">
+                      <span className={`record-type ${record.record_type === "income" ? "is-income" : "is-expense"}`}>{recordTypeLabel(record.record_type)}</span>
+                      <span className="record-date">{formatRecordDate(record.record_date)}</span>
+                      {record.category ? <span className="record-meta-pill">{record.category}</span> : null}
+                      {record.payment_method ? <span className="record-meta-pill">{record.payment_method}</span> : null}
+                    </div>
+                    <h2>{record.title}</h2>
+                    {record.description ? <p>{record.description}</p> : null}
+                    {record.notes ? <p className="record-notes">{record.notes}</p> : null}
+                  </div>
+                  <div className="record-card-side">
+                    <strong className={`record-amount ${record.record_type === "income" ? "is-income" : "is-expense"}`}>
+                      {record.record_type === "income" ? "+" : "-"}{formatNaira(record.amount)}
+                    </strong>
+                    <div className="record-actions">
+                      <button type="button" className="btn btn-ghost btn-small" onClick={() => setEditingId(record.id)}><EditIcon />Edit</button>
+                      <DeleteRecordButton record={record} />
+                    </div>
+                  </div>
+                </article>
               )}
             </div>
           ))}
         </div>
       )}
+
+      {filtered.length > PAGE_SIZE ? (
+        <div className="pagination">
+          <button type="button" className="btn btn-ghost btn-small" onClick={() => setPage((p) => Math.max(1, p - 1))} disabled={safePage === 1}>Previous</button>
+          <span>Page {safePage} of {totalPages}</span>
+          <button type="button" className="btn btn-ghost btn-small" onClick={() => setPage((p) => Math.min(totalPages, p + 1))} disabled={safePage === totalPages}>Next</button>
+        </div>
+      ) : null}
     </section>
   );
 }
