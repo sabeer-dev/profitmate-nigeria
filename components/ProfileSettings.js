@@ -96,11 +96,11 @@ export default function ProfileSettings() {
             </li>
             <li>
               <span>Cloud account</span>
-              <strong>Not connected</strong>
+              <strong>Available</strong>
             </li>
             <li>
-              <span>Authentication / sync</span>
-              <strong>Not configured</strong>
+              <span>Sign in</span>
+              <strong>Google or email</strong>
             </li>
           </ul>
           {serviceWorkerError ? (
@@ -127,8 +127,8 @@ export default function ProfileSettings() {
               permanently remove these records.
             </p>
             <p className="privacy-next-step">
-              Login, password reset and private cloud accounts are unavailable
-              until a real authentication backend is configured.
+              To save records to your private cloud account, sign in with Google
+              or email from the Business Record home page.
             </p>
           </div>
         </section>
