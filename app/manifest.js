@@ -6,7 +6,7 @@ export default function manifest() {
     name: "Business Record",
     short_name: "Biz Record",
     description:
-      "Calculate profit, save business records and track expenses in Naira.",
+      "Save income and expense records and see your profit automatically.",
     start_url: "./",
     scope: "./",
     display: "standalone",

@@ -1,3 +1,6 @@
+"use client";
+
+import { usePathname } from "next/navigation";
 import AppLink from "./AppLink";
 import Brand from "./Brand";
 import {
@@ -11,7 +14,12 @@ import {
 import InstallAppButton from "./InstallAppButton";
 
 export default function Footer() {
+  const pathname = usePathname();
   const year = new Date().getFullYear();
+
+  if (pathname === "/" || pathname === "/login" || pathname.startsWith("/app")) {
+    return null;
+  }
 
   return (
     <footer className="site-footer">

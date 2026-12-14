@@ -24,6 +24,11 @@ const links = [
 
 export default function Navbar() {
   const pathname = usePathname();
+
+  if (pathname === "/" || pathname === "/login" || pathname.startsWith("/app")) {
+    return null;
+  }
+
   const isActive = (href) =>
     href === "/" ? pathname === "/" : pathname.startsWith(href);
 

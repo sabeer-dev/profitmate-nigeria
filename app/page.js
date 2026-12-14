@@ -1,17 +1,35 @@
-import HomeDashboard from "@/components/HomeDashboard";
-import CloudPromo from "@/components/cloud/CloudPromo";
+import { redirect } from "next/navigation";
+import WelcomeScreen from "@/components/auth/WelcomeScreen";
+import { getAuthContext } from "@/lib/auth";
+
+export const dynamic = "force-dynamic";
 
 export const metadata = {
-  title: "Home",
+  title: "Business Record",
   description:
-    "See your real saved sales, business expenses, net profit and recent activity.",
+    "Record income and expenses, see your profit automatically, and keep your business records in one simple place.",
 };
 
-export default function HomePage() {
+function safeNext(value) {
+  if (typeof value === "string" && value.startsWith("/") && !value.startsWith("//")) {
+    return value;
+  }
+  return "/app";
+}
+
+export default async function HomePage({ searchParams }) {
+  const { user } = await getAuthContext();
+
+  if (user) {
+    redirect("/app");
+  }
+
+  const params = await searchParams;
+
   return (
-    <>
-      <CloudPromo />
-      <HomeDashboard />
-    </>
+    <WelcomeScreen
+      next={safeNext(params?.next)}
+      error={typeof params?.error === "string" ? params.error : ""}
+    />
   );
 }

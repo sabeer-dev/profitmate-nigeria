@@ -11,7 +11,7 @@ export const metadata = {
     template: "%s · Business Record",
   },
   description:
-    "Business Record helps Nigerian business owners calculate profit, save sales records and track expenses on their device.",
+    "Business Record helps you save income and expense records, see your profit automatically, and keep your business records in one simple place.",
   applicationName: "Business Record",
   manifest: "/manifest.webmanifest",
   appleWebApp: {
@@ -36,7 +36,7 @@ export const metadata = {
   openGraph: {
     title: "Business Record — Your Business, Clearly Recorded",
     description:
-      "Calculate profits, save records and track expenses in Naira.",
+      "Record income and expenses, see your profit automatically, and keep your business records safe.",
     siteName: "Business Record",
     locale: "en_NG",
     type: "website",

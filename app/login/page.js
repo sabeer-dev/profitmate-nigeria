@@ -1,11 +1,13 @@
-import AuthForm from "@/components/auth/AuthForm";
+import { redirect } from "next/navigation";
+import WelcomeScreen from "@/components/auth/WelcomeScreen";
+import { getAuthContext } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
 
 export const metadata = {
-  title: "Sign in",
+  title: "Welcome",
   description:
-    "Sign in to Business Record Cloud to manage inventory, sales, purchases, expenses and profit reports.",
+    "Sign in with Google or email, or create a Business Record account.",
 };
 
 function safeNext(value) {
@@ -16,12 +18,18 @@ function safeNext(value) {
 }
 
 export default async function LoginPage({ searchParams }) {
+  const { user } = await getAuthContext();
+
+  if (user) {
+    redirect("/app");
+  }
+
   const params = await searchParams;
+
   return (
-    <section className="page-section auth-page">
-      <div className="container">
-        <AuthForm mode="login" next={safeNext(params?.next)} />
-      </div>
-    </section>
+    <WelcomeScreen
+      next={safeNext(params?.next)}
+      error={typeof params?.error === "string" ? params.error : ""}
+    />
   );
 }

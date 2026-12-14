@@ -1,77 +1,41 @@
-import Link from "next/link";
-import { requireBusiness } from "@/lib/auth";
-import AppNav from "@/components/cloud/AppNav";
-import { initials } from "@/lib/cloud";
-import { ArrowRightIcon, SettingsIcon } from "@/components/cloud/CloudIcons";
+import Brand from "@/components/Brand";
+import SimpleNav from "@/components/SimpleNav";
+import { requireUser } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
 
-const roleLabel = {
-  owner: "Owner",
-  manager: "Manager",
-  staff: "Staff",
-};
-
-export default async function CloudAppLayout({ children }) {
-  const { user, profile, business, role } = await requireBusiness();
-  const displayName = profile?.full_name || user.email || "Account";
+export default async function AppLayout({ children }) {
+  const { user, profile } = await requireUser("/app");
+  const displayName = profile?.full_name || user.email || "My account";
+  const initial = displayName.trim().charAt(0).toUpperCase() || "B";
 
   return (
-    <section className="page-section cloud-page">
-      <div className="container">
-        <header className="cloud-topbar">
-          <div className="cloud-business">
-            <span className="cloud-business-mark" aria-hidden="true">
-              {initials(business.name)}
+    <div className="simple-app">
+      <header className="simple-header">
+        <div className="simple-header-inner">
+          <Brand href="/app" />
+
+          <div className="simple-account">
+            <span className="simple-avatar" aria-hidden="true">
+              {initial}
             </span>
-            <div className="cloud-business-copy">
-              <p className="cloud-kicker">Business workspace</p>
-              <h1>{business.name}</h1>
-              <p className="cloud-business-meta">
-                <span className={`cloud-badge cloud-badge-${role}`}>
-                  {roleLabel[role] || "Member"}
-                </span>
-                <span>{business.address || "Cloud records"}</span>
-              </p>
-            </div>
+            <span className="simple-account-copy">
+              <strong>{displayName}</strong>
+              <small>{user.email}</small>
+            </span>
           </div>
 
-          <div className="cloud-topbar-actions">
-            <Link href="/app/settings" className="cloud-user">
-              <span className="cloud-avatar" aria-hidden="true">
-                {initials(displayName)}
-              </span>
-              <span className="cloud-user-copy">
-                <strong>{displayName}</strong>
-                <small>{user.email}</small>
-              </span>
-            </Link>
-            <Link
-              href="/app/settings"
-              className="btn btn-ghost cloud-icon-btn"
-              aria-label="Workspace settings"
-              title="Workspace settings"
-            >
-              <SettingsIcon />
-            </Link>
-            <form action="/auth/signout" method="post">
-              <button type="submit" className="btn btn-ghost cloud-signout">
-                Sign out
-              </button>
-            </form>
-          </div>
-        </header>
-
-        <AppNav isAdmin={profile?.role === "admin"} />
-
-        <div className="cloud-content">{children}</div>
-
-        <div className="cloud-back-home">
-          <Link href="/">
-            Back to Business Record home <ArrowRightIcon />
-          </Link>
+          <form action="/auth/signout" method="post" className="simple-signout">
+            <button type="submit" className="btn btn-ghost btn-small">
+              Sign Out
+            </button>
+          </form>
         </div>
-      </div>
-    </section>
+
+        <SimpleNav />
+      </header>
+
+      <section className="simple-main">{children}</section>
+    </div>
   );
 }
