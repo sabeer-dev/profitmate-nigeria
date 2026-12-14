@@ -73,7 +73,10 @@ export default function PwaProvider({ children }) {
   }, []);
 
   useEffect(() => {
-    if (process.env.NEXT_PUBLIC_CAPACITOR_BUILD !== "true") return undefined;
+    const nativeMode =
+      process.env.NEXT_PUBLIC_CAPACITOR_BUILD === "true" ||
+      new URLSearchParams(window.location.search).get("native") === "1";
+    if (!nativeMode) return undefined;
     let active = true;
     let listener;
     import("@capacitor/app")
