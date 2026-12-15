@@ -3,6 +3,8 @@
 import { useActionState, useEffect, useState } from "react";
 import { createRecord } from "@/app/actions/records";
 import {
+  DEBT_IN_CATEGORIES,
+  DEBT_OUT_CATEGORIES,
   EXPENSE_CATEGORIES,
   INCOME_CATEGORIES,
   PAYMENT_METHODS,
@@ -11,7 +13,7 @@ import { CheckIcon, SaveIcon } from "@/components/Icons";
 
 const initialState = { status: "idle", message: "" };
 
-export default function RecordForm({ today }) {
+export default function RecordForm({ today, categories: categoryRows = [] }) {
   const [state, formAction, isPending] = useActionState(
     createRecord,
     initialState,
@@ -26,7 +28,19 @@ export default function RecordForm({ today }) {
     }
   }, [state]);
 
-  const categories = type === "income" ? INCOME_CATEGORIES : EXPENSE_CATEGORIES;
+  const isDebt = type === "debt_in" || type === "debt_out";
+  const savedCategories = categoryRows
+    .filter((category) => category.type === type)
+    .map((category) => category.name);
+  const fallbackCategories = {
+    income: INCOME_CATEGORIES,
+    expense: EXPENSE_CATEGORIES,
+    debt_in: DEBT_IN_CATEGORIES,
+    debt_out: DEBT_OUT_CATEGORIES,
+  };
+  const categories = savedCategories.length
+    ? savedCategories
+    : fallbackCategories[type];
 
   return (
     <form key={formVersion} action={formAction} className="record-form">
@@ -55,6 +69,8 @@ export default function RecordForm({ today }) {
           >
             <option value="income">Income</option>
             <option value="expense">Expense</option>
+            <option value="debt_in">Debt In (owed to you)</option>
+            <option value="debt_out">Debt Out (you owe)</option>
           </select>
         </div>
 
@@ -79,7 +95,7 @@ export default function RecordForm({ today }) {
         </div>
 
         <div className="field field-full">
-          <label htmlFor="title">Description / Title</label>
+          <label htmlFor="title">Description</label>
           <input
             id="title"
             name="title"
@@ -91,6 +107,23 @@ export default function RecordForm({ today }) {
             autoComplete="off"
           />
         </div>
+
+        {isDebt ? (
+          <div className="field field-full">
+            <label htmlFor="person_name">
+              Person / business <span className="field-optional">(optional)</span>
+            </label>
+            <input
+              id="person_name"
+              name="person_name"
+              className="input"
+              type="text"
+              placeholder={type === "debt_in" ? "Who owes you?" : "Who do you owe?"}
+              maxLength={120}
+              autoComplete="off"
+            />
+          </div>
+        ) : null}
 
         <div className="field">
           <label htmlFor="category">Category</label>

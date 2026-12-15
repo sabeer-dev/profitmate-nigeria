@@ -12,7 +12,13 @@ export const metadata = {
 };
 
 export default async function AddRecordPage() {
-  await requireUser("/app/add");
+  const { supabase, user } = await requireUser("/app/add");
+  const { data: categories } = await supabase
+    .from("business_categories")
+    .select("type, name")
+    .eq("user_id", user.id)
+    .order("type", { ascending: true })
+    .order("name", { ascending: true });
 
   return (
     <div className="simple-page simple-page-narrow">
@@ -30,7 +36,7 @@ export default async function AddRecordPage() {
       </div>
 
       <section className="simple-panel simple-form-panel">
-        <RecordForm today={todayInLagos()} />
+        <RecordForm today={todayInLagos()} categories={categories || []} />
       </section>
     </div>
   );

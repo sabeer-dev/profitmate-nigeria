@@ -7343,6 +7343,81 @@ body {
   background: linear-gradient(145deg, #7c2d12, #b23a2e);
 }
 
+.summary-profit-card,
+.summary-loss-card {
+  border-color: transparent;
+  box-shadow: 0 20px 42px -24px rgba(15, 23, 42, 0.45);
+}
+
+.summary-profit-card {
+  background: linear-gradient(145deg, #0d7a4f, #16a06b);
+}
+
+.summary-loss-card {
+  background: linear-gradient(145deg, #9b2c2c, #d64646);
+}
+
+.summary-profit-card .summary-icon,
+.summary-loss-card .summary-icon {
+  background: rgba(255, 255, 255, 0.16);
+  color: #fff;
+}
+
+.summary-profit-card p,
+.summary-profit-card strong,
+.summary-profit-card strong.is-profit-text,
+.summary-loss-card p,
+.summary-loss-card strong,
+.summary-loss-card strong.is-loss-text {
+  color: #fff;
+}
+
+.summary-profit-card p,
+.summary-loss-card p {
+  opacity: 0.82;
+}
+
+.summary-profit-card .summary-note,
+.summary-loss-card .summary-note {
+  color: rgba(255, 255, 255, 0.86);
+}
+
+.summary-debt-in,
+.summary-debt-out {
+  border-color: transparent;
+  box-shadow: 0 20px 42px -24px rgba(15, 23, 42, 0.4);
+}
+
+.summary-debt-in {
+  background: linear-gradient(145deg, #a16207, #d39716);
+}
+
+.summary-debt-out {
+  background: linear-gradient(145deg, #5b21b6, #7c3aed);
+}
+
+.summary-debt-in .summary-icon,
+.summary-debt-out .summary-icon {
+  background: rgba(255, 255, 255, 0.16);
+  color: #fff;
+}
+
+.summary-debt-in p,
+.summary-debt-in strong,
+.summary-debt-in strong.is-debt-in-text,
+.summary-debt-in .summary-note,
+.summary-debt-out p,
+.summary-debt-out strong,
+.summary-debt-out strong.is-debt-out-text,
+.summary-debt-out .summary-note {
+  color: #fff;
+}
+
+.summary-debt-in p,
+.summary-debt-out p {
+  opacity: 0.82;
+}
+
 /* Panels and lists */
 .simple-panel {
   padding: clamp(18px, 3vw, 26px);
@@ -7428,6 +7503,16 @@ body {
   box-shadow: 0 0 0 4px rgba(208, 103, 77, 0.12);
 }
 
+.record-dot.is-debt-in {
+  background: #b45309;
+  box-shadow: 0 0 0 4px rgba(180, 83, 9, 0.12);
+}
+
+.record-dot.is-debt-out {
+  background: #7c3aed;
+  box-shadow: 0 0 0 4px rgba(124, 58, 237, 0.12);
+}
+
 .recent-copy {
   display: grid;
   gap: 2px;
@@ -7464,6 +7549,16 @@ body {
 .recent-amount.is-expense,
 .record-amount.is-expense {
   color: #b23a2e;
+}
+
+.recent-amount.is-debt-in,
+.record-amount.is-debt-in {
+  color: #8a5a00;
+}
+
+.recent-amount.is-debt-out,
+.record-amount.is-debt-out {
+  color: #6d28d9;
 }
 
 /* Forms */
@@ -7635,6 +7730,16 @@ body {
 .record-type.is-expense {
   background: #fff1ed;
   color: #a9432b;
+}
+
+.record-type.is-debt-in {
+  background: #fff5dd;
+  color: #8a5a00;
+}
+
+.record-type.is-debt-out {
+  background: #f1ebff;
+  color: #6d28d9;
 }
 
 .record-date {
@@ -8080,6 +8185,14 @@ body {
   color: #0f7a4f;
 }
 
+.is-debt-in-text {
+  color: #8a5a00;
+}
+
+.is-debt-out-text {
+  color: #6d28d9;
+}
+
 /* Income vs expenses bars */
 .chart-wrap {
   display: grid;
@@ -8281,6 +8394,14 @@ body {
   color: #b23a2e;
 }
 
+.records-summary-strip .is-debt-in-text {
+  color: #8a5a00;
+}
+
+.records-summary-strip .is-debt-out-text {
+  color: #6d28d9;
+}
+
 .record-meta-pill {
   display: inline-flex;
   padding: 3px 8px;
@@ -8371,6 +8492,51 @@ body {
   text-align: left;
 }
 
+.reports-explorer {
+  display: grid;
+  gap: 16px;
+}
+
+.reports-explorer .reports-controls {
+  display: grid;
+  gap: 12px;
+}
+
+.report-panel {
+  break-inside: avoid;
+}
+
+.report-wallet-icon {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+  background: var(--brand-blue-soft);
+  color: var(--brand-blue);
+}
+
+.table-empty {
+  color: #6b7a8d;
+  font-style: italic;
+  text-align: center !important;
+  white-space: normal !important;
+}
+
+.history-table td:nth-child(2),
+.history-table td:nth-child(3) {
+  white-space: normal;
+}
+
+.history-note {
+  display: block;
+  margin-top: 3px;
+  color: #6b7a8d;
+  font-size: 11px;
+  font-weight: 500;
+  white-space: normal;
+}
+
 @media (max-width: 900px) {
   .dashboard-panels,
   .analytics-grid {
@@ -8418,6 +8584,7 @@ body {
   .filter-actions,
   .pagination,
   .record-actions,
+  .report-wallet-icon,
   .simple-page-head .btn,
   .simple-text-link {
     display: none !important;

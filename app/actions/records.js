@@ -24,19 +24,23 @@ const optionalText = (max, label) =>
     .optional()
     .default("");
 
+const recordType = z.enum(["income", "expense", "debt_in", "debt_out"], {
+  message: "Choose Income, Expense, Debt In or Debt Out.",
+});
+
 const recordFields = {
   title: z
     .string()
     .trim()
-    .min(1, "Enter a title for this record.")
-    .max(160, "Title is too long."),
-  type: z.enum(["income", "expense"], {
-    message: "Choose Income or Expense.",
-  }),
+    .min(1, "Enter a description for this record.")
+    .max(160, "Description is too long."),
+  type: recordType,
   amount,
   date,
   category: optionalText(60, "Category"),
   payment_method: optionalText(40, "Payment method"),
+  person_name: optionalText(120, "Name"),
+  status: z.enum(["pending", "settled"]).optional(),
   description: optionalText(1000, "Description"),
   notes: optionalText(1000, "Notes"),
 };
@@ -48,18 +52,52 @@ const updateSchema = z.object({
 });
 const deleteSchema = z.object({
   id: z.string().uuid("That record could not be found."),
+  type: recordType.optional(),
 });
 
-function payload(values) {
-  return {
-    title: values.title,
-    record_type: values.type,
+const isDebt = (type) => type === "debt_in" || type === "debt_out";
+
+const tableFor = (type) => {
+  if (type === "income") return "income";
+  if (type === "expense") return "expenses";
+  return "debts";
+};
+
+const defaultCategory = {
+  income: "Other income",
+  expense: "Other expense",
+  debt_in: "Other debt in",
+  debt_out: "Other debt out",
+};
+
+function tablePayload(values, userId) {
+  const shared = {
+    description: values.title,
     amount: values.amount,
-    record_date: values.date,
-    category: values.category || null,
+    category: values.category || defaultCategory[values.type],
     payment_method: values.payment_method || null,
-    description: values.description || null,
-    notes: values.notes || null,
+    notes: values.notes || values.description || null,
+    user_id: userId,
+  };
+
+  if (isDebt(values.type)) {
+    return {
+      ...shared,
+      direction: values.type,
+      person_name: values.person_name || null,
+      status: values.status || "pending",
+      transaction_date: values.date,
+    };
+  }
+
+  if (values.type === "income") {
+    return { ...shared, transaction_date: values.date };
+  }
+
+  return {
+    ...shared,
+    expense_date: values.date,
+    created_by: userId,
   };
 }
 
@@ -67,6 +105,19 @@ function revalidateRecordPages() {
   revalidatePath("/app");
   revalidatePath("/app/add");
   revalidatePath("/app/records");
+  revalidatePath("/app/analytics");
+}
+
+async function findRecordType(supabase, userId, id) {
+  const { data, error } = await supabase
+    .from("financial_records")
+    .select("record_type")
+    .eq("id", id)
+    .eq("user_id", userId)
+    .maybeSingle();
+
+  if (error) return { error };
+  return { type: data?.record_type || null };
 }
 
 export async function createRecord(prevState, formData) {
@@ -80,10 +131,9 @@ export async function createRecord(prevState, formData) {
     };
   }
 
-  const { error } = await supabase.from("business_records").insert({
-    ...payload(parsed.data),
-    user_id: user.id,
-  });
+  const { error } = await supabase
+    .from(tableFor(parsed.data.type))
+    .insert(tablePayload(parsed.data, user.id));
 
   if (error) {
     return { status: "error", message: friendlyRecordError(error) };
@@ -105,21 +155,48 @@ export async function updateRecord(prevState, formData) {
   }
 
   const { id, ...values } = parsed.data;
+  const target = tableFor(values.type);
+  const payload = tablePayload(values, user.id);
+
   const { data, error } = await supabase
-    .from("business_records")
-    .update(payload(values))
+    .from(target)
+    .update(payload)
     .eq("id", id)
     .eq("user_id", user.id)
     .select("id")
-    .single();
+    .maybeSingle();
 
-  if (error || !data) {
-    return {
-      status: "error",
-      message: error
-        ? friendlyRecordError(error)
-        : "That record could not be found.",
-    };
+  if (error) {
+    return { status: "error", message: friendlyRecordError(error) };
+  }
+
+  if (!data) {
+    // The type was changed. Move the record to its new table, keeping its id.
+    const found = await findRecordType(supabase, user.id, id);
+    if (found.error) {
+      return { status: "error", message: friendlyRecordError(found.error) };
+    }
+    if (!found.type) {
+      return { status: "error", message: "That record could not be found." };
+    }
+
+    const { error: deleteError } = await supabase
+      .from(tableFor(found.type))
+      .delete()
+      .eq("id", id)
+      .eq("user_id", user.id);
+
+    if (deleteError) {
+      return { status: "error", message: friendlyRecordError(deleteError) };
+    }
+
+    const { error: insertError } = await supabase
+      .from(target)
+      .insert({ ...payload, id });
+
+    if (insertError) {
+      return { status: "error", message: friendlyRecordError(insertError) };
+    }
   }
 
   revalidateRecordPages();
@@ -137,13 +214,26 @@ export async function deleteRecord(prevState, formData) {
     };
   }
 
+  let type = parsed.data.type;
+
+  if (!type) {
+    const found = await findRecordType(supabase, user.id, parsed.data.id);
+    if (found.error) {
+      return { status: "error", message: friendlyRecordError(found.error) };
+    }
+    if (!found.type) {
+      return { status: "error", message: "That record could not be found." };
+    }
+    type = found.type;
+  }
+
   const { data, error } = await supabase
-    .from("business_records")
+    .from(tableFor(type))
     .delete()
     .eq("id", parsed.data.id)
     .eq("user_id", user.id)
     .select("id")
-    .single();
+    .maybeSingle();
 
   if (error || !data) {
     return {

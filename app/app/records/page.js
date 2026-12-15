@@ -14,11 +14,18 @@ export default async function RecordsPage() {
   const { supabase, user } = await requireUser("/app/records");
 
   const { data: records, error } = await supabase
-    .from("business_records")
-    .select("id, title, record_type, amount, record_date, description, category, payment_method, notes, created_at")
+    .from("financial_records")
+    .select("id, title, record_type, amount, record_date, description, category, payment_method, notes, status, person_name, created_at")
     .eq("user_id", user.id)
     .order("record_date", { ascending: false })
     .order("created_at", { ascending: false });
+
+  const { data: categories } = await supabase
+    .from("business_categories")
+    .select("type, name")
+    .eq("user_id", user.id)
+    .order("type", { ascending: true })
+    .order("name", { ascending: true });
 
   return (
     <div className="simple-page">
@@ -42,7 +49,7 @@ export default async function RecordsPage() {
         </div>
       ) : null}
 
-      <RecordsManager records={records || []} />
+      <RecordsManager records={records || []} categories={categories || []} />
     </div>
   );
 }

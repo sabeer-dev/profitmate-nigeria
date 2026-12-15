@@ -40,12 +40,22 @@ function BarsChart({ data }) {
   return <FinancialChart data={data} />;
 }
 
+function typeTone(type) {
+  if (type === "income") return "is-income";
+  if (type === "expense") return "is-expense";
+  return type === "debt_in" ? "is-debt-in" : "is-debt-out";
+}
+
+function amountSign(type) {
+  return type === "income" || type === "debt_in" ? "+" : "-";
+}
+
 export default async function DashboardPage() {
   const { supabase, user, profile } = await requireUser("/app");
 
   const { data: records, error } = await supabase
-    .from("business_records")
-    .select("id,title,record_type,amount,record_date,description,category,payment_method,notes,created_at")
+    .from("financial_records")
+    .select("id,title,record_type,amount,record_date,description,category,payment_method,notes,status,person_name,created_at")
     .eq("user_id", user.id)
     .order("record_date", { ascending: false })
     .order("created_at", { ascending: false });
@@ -85,13 +95,33 @@ export default async function DashboardPage() {
       <section className="summary-grid" aria-label="Business summary">
         <StatCard label="Total Income" value={formatNaira(totals.income)} icon={<TrendUpIcon />} tone="summary-income" />
         <StatCard label="Total Expenses" value={formatNaira(totals.expenses)} icon={<TrendDownIcon />} tone="summary-expense" />
-        <article className={`summary-card summary-profit ${totals.profit < 0 ? "is-loss" : ""}`}>
-          <span className="summary-icon"><WalletIcon /></span>
-          <p>{totals.profit < 0 ? "Total Loss" : "Total Profit"}</p>
-          <strong>{formatNaira(totals.profit < 0 ? Math.abs(totals.profit) : totals.profit)}</strong>
-          <small className="summary-note">{totals.profit < 0 ? "Expenses are more than income" : "Income minus expenses"}</small>
+        <article className="summary-card summary-profit-card">
+          <span className="summary-icon"><TrendUpIcon /></span>
+          <p>Net Profit</p>
+          <strong className="is-profit-text">{formatNaira(Math.max(totals.profit, 0))}</strong>
+          <small className="summary-note">Income minus expenses</small>
+        </article>
+        <article className="summary-card summary-loss-card">
+          <span className="summary-icon"><TrendDownIcon /></span>
+          <p>Net Loss</p>
+          <strong className="is-loss-text">{formatNaira(Math.max(-totals.profit, 0))}</strong>
+          <small className="summary-note">
+            {totals.profit < 0 ? "Expenses are more than income" : "No loss recorded"}
+          </small>
         </article>
         <StatCard label="Total Transactions" value={String(totals.count)} icon={<ReceiptIcon />} />
+        <StatCard label="Total Debt In" value={formatNaira(totals.debtIn)} icon={<TrendUpIcon />} tone="summary-debt-in" />
+        <StatCard label="Total Debt Out" value={formatNaira(totals.debtOut)} icon={<TrendDownIcon />} tone="summary-debt-out" />
+        <article className={`summary-card ${totals.netDebt < 0 ? "summary-debt-out" : "summary-debt-in"}`}>
+          <span className="summary-icon"><WalletIcon /></span>
+          <p>Net Debt Position</p>
+          <strong className={totals.netDebt < 0 ? "is-debt-out-text" : "is-debt-in-text"}>
+            {formatNaira(totals.netDebt)}
+          </strong>
+          <small className="summary-note">
+            {totals.netDebt < 0 ? "You owe more than you are owed" : "You are owed more than you owe"}
+          </small>
+        </article>
         <StatCard label="Today's Income" value={formatNaira(todayTotals.income)} icon={<TrendUpIcon />} tone="summary-income" />
         <StatCard label="Today's Expenses" value={formatNaira(todayTotals.expenses)} icon={<TrendDownIcon />} tone="summary-expense" />
         <article className={`summary-card ${monthTotals.profit < 0 ? "summary-expense" : "summary-income"}`}>
@@ -150,18 +180,19 @@ export default async function DashboardPage() {
             <ul className="recent-list">
               {recent.map((record) => (
                 <li key={record.id} className="recent-item">
-                  <span className={`record-dot ${record.record_type === "income" ? "is-income" : "is-expense"}`} aria-hidden="true" />
+                  <span className={`record-dot ${typeTone(record.record_type)}`} aria-hidden="true" />
                   <div className="recent-copy">
                     <strong>{record.title}</strong>
                     <span>
                       {recordTypeLabel(record.record_type)}
+                      {record.person_name ? ` · ${record.person_name}` : ""}
                       {record.category ? ` · ${record.category}` : ""}
                       {" · "}
                       {formatRecordDate(record.record_date)}
                     </span>
                   </div>
-                  <strong className={`recent-amount ${record.record_type === "income" ? "is-income" : "is-expense"}`}>
-                    {record.record_type === "income" ? "+" : "-"}
+                  <strong className={`recent-amount ${typeTone(record.record_type)}`}>
+                    {amountSign(record.record_type)}
                     {formatNaira(record.amount)}
                   </strong>
                 </li>

@@ -19,7 +19,7 @@ const links = [
   { href: "/app", label: "Dashboard", Icon: HomeIcon },
   { href: "/app/add", label: "Add Record", Icon: PlusIcon },
   { href: "/app/records", label: "My Records", Icon: ReceiptIcon },
-  { href: "/app/analytics", label: "Analytics", Icon: AnalyticsIcon },
+  { href: "/app/analytics", label: "Reports", Icon: AnalyticsIcon },
 ];
 
 function SignOutIcon() {
